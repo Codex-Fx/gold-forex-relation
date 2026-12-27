@@ -1,12 +1,16 @@
 # Streamlit dashboard. Run with:  python -m streamlit run app.py
+import io
 import os
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import requests
 import streamlit as st
 
 st.set_page_config(page_title="Gold vs FX dashboard", layout="wide")
 
+# On Streamlit Cloud the keys are stored in "Secrets". Copy them to environment variables
+# BEFORE importing config. On your own computer the .env file is used instead.
 try:
     for key in ["MASSIVE_API_KEY", "GOLD_API_KEY"]:
         if key in st.secrets:
@@ -14,37 +18,80 @@ try:
 except Exception:
     pass
 
-import analysis  
-import config  
-import etl  
-import plots 
-import style  # noqa: E402 
+import analysis  # noqa: E402
+import config  # noqa: E402
+import etl  # noqa: E402
+import plots  # noqa: E402
 
-def is_dark():
-    try:
-        return st.context.theme.type == "dark"
-    except Exception:
-        return False
+# ---------------- look: "Bullion glass" ----------------
+# The page is always dark. The base colours are also set in .streamlit/config.toml.
+plots.set_theme("Dark")
 
+TEXT, TITLE, GRID = "#fdf3da", "#ffd873", (1.0, 0.85, 0.45, 0.25)
 
-dark = is_dark()
-plots.set_theme("Dark" if dark else "Light")
-style.apply(dark)
+STYLE = """
+<style>
+.stApp {
+    background: radial-gradient(circle at 80% 10%, #a8791c 0, transparent 38%),
+                radial-gradient(circle at 10% 90%, #6b4a12 0, transparent 42%), #17120a;
+    background-attachment: fixed;
+}
+header[data-testid="stHeader"] { background: transparent; }
+h1, h2, h3 { color: #ffd873 !important; }
+h1 { font-size: 2rem !important; }
+.block-container { padding-top: 2.5rem; max-width: 100%; }
 
+/* glass panels */
+section[data-testid="stSidebar"], [data-testid="stMetric"], .st-key-live_card, [role="tabpanel"] {
+    background: rgba(255,255,255,.08);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.3);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 10px 28px rgba(0,0,0,.45);
+}
+[data-testid="stMetric"] { border-radius: 24px; padding: 14px 16px; height: 100%; }
+[data-testid="stMetricValue"] { font-size: 1.6rem; }
+[role="tabpanel"] { border-radius: 24px; padding: 20px; margin-top: 12px; }
 
-@st.fragment(run_every=1)
-def watch_theme():
-    """Streamlit does not re-run the page when the theme changes, so check every second."""
-    if is_dark() != dark:
-        st.rerun()
+/* live price: dark readout with a gold frame */
+.st-key-live_card { background: #0f0c06; border: 3px solid #c9a24a; border-radius: 24px; padding: 10px; }
+.st-key-live_card [data-testid="stMetric"] {
+    background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 0 6px;
+}
+.st-key-live_card [data-testid="stMetricValue"] { color: #ffc94d; font-family: "Courier New", monospace; }
 
+/* buttons: glass pills, and gold for the main / selected one */
+.stElementContainer:has(.stButton), .stButton, .stButton > div, .stButton button { width: 100% !important; }
+.stButton button {
+    min-height: 44px; border-radius: 999px; color: #fdf3da;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.3);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 6px 14px rgba(0,0,0,.35);
+}
+.stButton button:hover { border-color: #ffd873; color: #ffd873; }
+.stButton button[kind="primary"], [data-testid="stBaseButton-primary"] {
+    background: linear-gradient(#ffe59a, #d9a520 55%, #b9860f); border: 1px solid #6e4b0c;
+    color: #231703 !important; font-weight: 700;
+}
 
-watch_theme()
+/* tabs as pills */
+[role="tablist"] { gap: 8px; flex-wrap: wrap; border: 0; }
+[role="tab"] {
+    height: 44px; padding: 0 20px; border-radius: 999px;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.3);
+}
+[role="tab"][aria-selected="true"] { background: linear-gradient(#ffe59a, #d9a520 55%, #b9860f); }
+[role="tab"][aria-selected="true"] p { color: #231703; font-weight: 700; }
+[data-baseweb="tab-highlight"], [data-baseweb="tab-border"],
+.react-aria-SelectionIndicator { display: none; }
+</style>
+"""
+st.markdown(STYLE, unsafe_allow_html=True)
+
 
 DECIMALS = {"XAUUSD": 3, "AUDUSD": 5, "USDJPY": 3, "DXY": 3}
 
 
-
+# ---------------- helpers ----------------
 @st.cache_data(show_spinner="Loading data...")
 def get_data(file_time):
     """file_time is the time the CSV was last changed. A new CSV -> new time -> data is read again."""
@@ -52,7 +99,7 @@ def get_data(file_time):
     return analysis.prepare(prices), analysis.dropped_days(prices)
 
 
-@st.cache_data(ttl=60, show_spinner=False)   
+@st.cache_data(ttl=60, show_spinner=False)   # one API call per minute for ALL visitors
 def get_live_gold():
     url = "https://goldapi.dev/api/v1/price/XAU/USD"
     headers = {"X-API-Key": os.getenv("GOLD_API_KEY", "")}
@@ -62,7 +109,7 @@ def get_live_gold():
     return float(data["price"]), data["updatedAt"]
 
 
-@st.fragment(run_every=60)   
+@st.fragment(run_every=60)   # only this small part refreshes by itself every 60 seconds
 def show_live_gold(last_close, last_date):
     try:
         price, updated = get_live_gold()
@@ -74,7 +121,31 @@ def show_live_gold(last_close, last_date):
 
 
 def show_figure(figure):
-    st.pyplot(figure)
+    """Make a matplotlib chart see-through, with gold-tinted axes, so it sits on the glass panel."""
+    figure.patch.set_alpha(0)
+    if figure._suptitle is not None:
+        figure._suptitle.set_color(TITLE)
+    for axes in figure.axes:
+        axes.patch.set_alpha(0)
+        axes.tick_params(which="both", colors=TEXT)
+        for label in (axes.xaxis.label, axes.yaxis.label):
+            label.set_color(TEXT)
+        for title in (axes.title, axes._left_title, axes._right_title):
+            title.set_color(TITLE)
+        for spine in axes.spines.values():
+            spine.set_color(GRID)
+        for line in axes.get_xgridlines() + axes.get_ygridlines():
+            line.set_color(TITLE)
+            line.set_alpha(0.18)
+        legend = axes.get_legend()
+        if legend is not None:
+            legend.get_frame().set_alpha(0)
+            for text in legend.get_texts():
+                text.set_color(TEXT)
+    picture = io.BytesIO()
+    figure.savefig(picture, format="png", transparent=True, dpi=200, bbox_inches="tight")
+    plt.close(figure)
+    st.image(picture, width="stretch")
 
 
 def read_last_run():
@@ -85,7 +156,7 @@ def read_last_run():
 
 # ---------------- sidebar: data updates ----------------
 st.sidebar.header("Data updates")
-if st.sidebar.button("Update now"):
+if st.sidebar.button("Update now", type="primary"):
     with st.spinner("Downloading from Massive. This takes about 2 minutes..."):
         try:
             result = etl.run_update()
@@ -140,10 +211,19 @@ if st.session_state.get("last_seen_day") != last_day:
     st.session_state["last_seen_day"] = last_day
     st.session_state["date_range"] = (first_day, last_day)
 
+# the button that matches the selected dates is shown in gold
+def range_start(offset):
+    if offset is None:
+        return first_day
+    return max(first_day, (pd.Timestamp(last_day) - offset).date())
+
+
 button_columns = st.sidebar.columns(2)
 for number, (label, offset) in enumerate(RANGES.items()):
+    selected = tuple(st.session_state["date_range"]) == (range_start(offset), last_day)
     button_columns[number % 2].button(label, key="range_" + label, on_click=set_range,
-                                      args=(offset, first_day, last_day))
+                                      args=(offset, first_day, last_day),
+                                      type="primary" if selected else "secondary")
 
 date_range = st.sidebar.date_input("Date range", min_value=first_day, max_value=last_day,
                                    key="date_range")
@@ -165,16 +245,20 @@ if st.sidebar.button("Reload from CSV"):
 
 # ---------------- header ----------------
 st.title("Gold (XAUUSD) vs AUDUSD, USDJPY and DXY")
-show_live_gold(data["XAUUSD"].iloc[-1], data.index[-1].date())
 
-columns = st.columns(4)
-for column, name in zip(columns, analysis.SERIES):
+# one row: the live price first, then one card per series
+columns = st.columns([1.25, 1, 1, 1, 1])
+with columns[0]:
+    with st.container(key="live_card"):
+        show_live_gold(data["XAUUSD"].iloc[-1], data.index[-1].date())
+
+for column, name in zip(columns[1:], analysis.SERIES):
     latest = view[name].iloc[-1]
     previous = view[name].iloc[-2]
     change = (latest / previous - 1) * 100
-    column.metric(name, f"{latest:,.{DECIMALS[name]}f}", f"{change:+.2f}% vs prev close")
+    column.metric(name, f"{latest:,.{DECIMALS[name]}f}", f"{change:+.2f}%")
 
-st.caption(f"Prices as of {view.index[-1].date()} close")
+st.caption(f"Prices as of {view.index[-1].date()} close. Changes are against the previous close.")
 
 # ---------------- tabs ----------------
 tab1, tab2, tab3, tab4, tab5 = st.tabs(
@@ -254,5 +338,3 @@ with tab5:
         rejected = pd.read_csv(config.REJECTED_CSV)
         if len(rejected) > 0:
             st.dataframe(rejected, hide_index=True)
-
-style.footer(dark)            
