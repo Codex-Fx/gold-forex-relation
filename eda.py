@@ -1,5 +1,4 @@
-# EDA: 4 questions. For each one: a number, a picture and a finding.
-# Run with:  python eda.py   (pictures are saved in the folder plots/)
+
 import matplotlib
 matplotlib.use("Agg")           # draw to files, no window
 import pandas as pd
