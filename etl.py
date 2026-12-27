@@ -123,7 +123,7 @@ def find_start_date(symbol, old):
     if mine.empty:
         return config.START_DATE
     last_day = mine["date"].max().date()
-    return (last_day - dt.timedelta(days=config.OVERLAP_DAYS)).isoformat()
+    return (last_day - dt.timedelta(days=config.OVERLAP_DAYS)).isoformat()   # download a few old days again to catch updates.
 
 
 def load(df, rejected_rows):
