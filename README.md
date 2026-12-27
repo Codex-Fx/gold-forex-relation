@@ -14,7 +14,7 @@ I download daily prices from Massive.com, clean them with pandas, check them wit
 *BS Artificial Intelligence — Group Project 2*
 
 
-- App: https://gold-forex-relation.streamlit.app/
+- App: https://gold-forex-relation.streamlit.app/?embed=true
 - Repo: https://github.com/Codex-Fx/gold-forex-relation
 
 ## Steps of the pipeline
