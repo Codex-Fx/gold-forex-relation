@@ -14,12 +14,12 @@ try:
 except Exception:
     pass
 
-import analysis  # noqa: E402
-import config  # noqa: E402
-import etl  # noqa: E402
-import plots  # noqa: E402
+import analysis  
+import config  
+import etl  
+import plots  
 
-# charts follow the theme: dark chart on a dark page, white chart on a white page
+
 def is_dark():
     try:
         return st.context.theme.type == "dark"
@@ -43,7 +43,7 @@ watch_theme()
 DECIMALS = {"XAUUSD": 3, "AUDUSD": 5, "USDJPY": 3, "DXY": 3}
 
 
-# ---------------- helpers ----------------
+
 @st.cache_data(show_spinner="Loading data...")
 def get_data(file_time):
     """file_time is the time the CSV was last changed. A new CSV -> new time -> data is read again."""
@@ -51,7 +51,7 @@ def get_data(file_time):
     return analysis.prepare(prices), analysis.dropped_days(prices)
 
 
-@st.cache_data(ttl=60, show_spinner=False)   # one API call per minute for ALL visitors
+@st.cache_data(ttl=60, show_spinner=False)   
 def get_live_gold():
     url = "https://goldapi.dev/api/v1/price/XAU/USD"
     headers = {"X-API-Key": os.getenv("GOLD_API_KEY", "")}
