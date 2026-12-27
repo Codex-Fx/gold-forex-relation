@@ -24,7 +24,7 @@ print("\nDays used in the analysis (all four series have a price):", len(data))
 
 # ---- Question 1 ----
 print("\n=== QUESTION 1: Which series gained the most since the start? ===")
-rebased = analysis.rebase(data)
+rebased = analysis.rebase(data)                                                   # every series starts at 100, for fair comparison
 end_values = rebased.iloc[-1].round(1)
 print("Value at the end if every series started at 100:")
 print(end_values)
