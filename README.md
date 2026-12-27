@@ -35,7 +35,7 @@ venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Make a file called `.env` (copy `.env.example`) and put my keys in it:
+Make a file called `.env` (copy `.env.example`) and put my keys in it :
 
 ```
 MASSIVE_API_KEY=... from massive.com
