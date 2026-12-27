@@ -61,7 +61,7 @@ def get_live_gold():
     return float(data["price"]), data["updatedAt"]
 
 
-@st.fragment(run_every=60)   # only this small part refreshes by itself every 60 seconds
+@st.fragment(run_every=60)   
 def show_live_gold(last_close, last_date):
     try:
         price, updated = get_live_gold()
