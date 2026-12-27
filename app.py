@@ -7,8 +7,6 @@ import streamlit as st
 
 st.set_page_config(page_title="Gold vs FX dashboard", layout="wide")
 
-# On Streamlit Cloud the keys are stored in "Secrets". Copy them to environment variables
-# BEFORE importing config. On your own computer the .env file is used instead.
 try:
     for key in ["MASSIVE_API_KEY", "GOLD_API_KEY"]:
         if key in st.secrets:
