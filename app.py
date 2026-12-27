@@ -17,8 +17,8 @@ except Exception:
 import analysis  
 import config  
 import etl  
-import plots  
-
+import plots 
+import style  # noqa: E402 
 
 def is_dark():
     try:
@@ -29,6 +29,7 @@ def is_dark():
 
 dark = is_dark()
 plots.set_theme("Dark" if dark else "Light")
+style.apply(dark)
 
 
 @st.fragment(run_every=1)
@@ -253,3 +254,5 @@ with tab5:
         rejected = pd.read_csv(config.REJECTED_CSV)
         if len(rejected) > 0:
             st.dataframe(rejected, hide_index=True)
+
+style.footer(dark)            
