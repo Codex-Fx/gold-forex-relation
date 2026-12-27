@@ -61,7 +61,7 @@ rolling = analysis.rolling_correlation(data, "DXY", 60)
 print(f"60-day rolling correlation: lowest {rolling.min():.2f} (on {rolling.idxmin().date()}), "
       f"highest {rolling.max():.2f} (on {rolling.idxmax().date()}).")
 swing = rolling.max() - rolling.min()
-if swing > 0.5:
+if swing > 0.5:                                                           # above 0.5, we say the link changes over time
     print(f"Finding: the link is not fixed. It swings by {swing:.2f} between periods.")
 else:
     print(f"Finding: the link is fairly stable (it moves only {swing:.2f}).")
