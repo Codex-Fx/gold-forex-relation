@@ -5,7 +5,7 @@ I download daily prices from Massive.com, clean them with pandas, check them wit
 
 ---
 
-## 👨‍💻 Made by PySquad
+## 👨‍💻 Made by PySquad.
 
 - Mian Abdullah Tariq
 - Zeeshan Mursleen
