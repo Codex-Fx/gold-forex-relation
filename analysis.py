@@ -1,4 +1,4 @@
-# All the pandas calculations. No Streamlit code here, so each function is easy to test.
+
 import numpy as np
 import pandas as pd
 
@@ -24,7 +24,7 @@ PERIODS = {
 def prepare(prices):
     """Long table from prices.csv (symbol, date, close ...) -> one wide table:
     columns XAUUSD, AUDUSD, USDJPY, DXY (prices) and XAUUSD_ret ... DXY_ret (daily log returns)."""
-    wide = prices.pivot(index="date", columns="symbol", values="close")   # one column per symbol
+    wide = prices.pivot(index="date", columns="symbol", values="close")   
     wide.index = pd.to_datetime(wide.index)
 
     # DXY is not downloaded. It is calculated from six pairs (formula from Wikipedia, "U.S. Dollar Index").
