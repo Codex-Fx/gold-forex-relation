@@ -1,5 +1,4 @@
-# Look and feel of the dashboard (CSS only). app.py calls style.apply(dark) and style.footer().
-# Everything here is decoration: no data, no calculations.
+.
 import streamlit as st
 
 CSS = """
