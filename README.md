@@ -3,8 +3,19 @@
 Project 1 (ETL + EDA) for Programming for AI.
 I download daily prices from Massive.com, clean them with pandas, check them with Pydantic, save them in CSV files, and show the analysis in a Streamlit dashboard.
 
-- App: https://forex-gold-relations.streamlit.app/
-- Repo: https://github.com/Codex-Fx/gold_dashboard
+---
+
+## 👨‍💻 Made by PySquad
+
+- Mian Abdullah Tariq
+- Zeeshan Mursleen
+- Muhammad Dayan
+
+*BS Artificial Intelligence — Group Project 2*
+
+
+- App: https://gold-forex-relation.streamlit.app/
+- Repo: https://github.com/Codex-Fx/gold-forex-relation
 
 ## Steps of the pipeline
 
