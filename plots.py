@@ -11,7 +11,7 @@ COLORS = {"XAUUSD": "#E3A008", "AUDUSD": "#0E9AA7", "USDJPY": "#7C5CFA", "DXY": 
 def set_theme(name):
     """app.py calls this with "Light" or "Dark". It sets the background, text and line colours."""
     if name == "Dark":
-        background, text, grid = "#0E1117", "#E6E8EB", "#262730"
+        background, text, grid = "#17120a", "#fdf3da", "#2a2112"
     else:
         background, text, grid = "#FFFFFF", "#1F2933", "#E5E7EB"
 
