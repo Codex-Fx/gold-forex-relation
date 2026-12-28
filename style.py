@@ -1,295 +1,108 @@
+# All the CSS and HTML of the dashboard look ("Bullion glass"). app.py calls apply() and footer().
 import streamlit as st
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-:root {
-    --bg: #05070d;
-    --glass: rgba(255, 255, 255, 0.04);
-    --glass-border: rgba(255, 255, 255, 0.09);
-    --gold: #ffc53d;
-    --teal: #2dd4bf;
-    --violet: #a78bfa;
-    --rose: #ff6b72;
-}
-
-/* ---------- page background: dark base + soft coloured lights + faint grid ---------- */
 .stApp {
-    background: var(--bg);
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at 80% 10%, #a8791c 0, transparent 38%),
+                radial-gradient(circle at 10% 90%, #6b4a12 0, transparent 42%), #17120a;
+    background-attachment: fixed;
 }
-.stApp::before {                      /* the moving lights */
-    content: "";
-    position: fixed; inset: -20%;
-    z-index: 0; pointer-events: none;
-    background:
-        radial-gradient(40% 35% at 15% 10%, rgba(167, 139, 250, 0.20), transparent 70%),
-        radial-gradient(35% 30% at 85% 15%, rgba(45, 212, 191, 0.16), transparent 70%),
-        radial-gradient(40% 35% at 70% 95%, rgba(255, 197, 61, 0.13), transparent 70%);
-    animation: drift 18s ease-in-out infinite alternate;
-}
-.stApp::after {                       /* faint grid that fades out towards the edges */
-    content: "";
-    position: fixed; inset: 0;
-    z-index: 0; pointer-events: none;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 56px 56px;
-    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 75%);
-    mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 75%);
-}
-[data-testid="stHeader"] { background: transparent; }
-[data-testid="stMain"], [data-testid="stSidebar"] { position: relative; z-index: 1; }
+header[data-testid="stHeader"] { background: transparent; }
+h1, h2, h3 { color: #ffd873 !important; }
+h1 { font-size: 2rem !important; }
+.block-container { padding-top: 2.5rem; max-width: 100%; }
 
-@keyframes drift {
-    from { transform: translate3d(-2%, -1%, 0) scale(1); }
-    to   { transform: translate3d(3%, 2%, 0) scale(1.08); }
+/* glass panels */
+section[data-testid="stSidebar"], [data-testid="stMetric"], .st-key-live_card, [role="tabpanel"] {
+    background: rgba(255,255,255,.08);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.3);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 10px 28px rgba(0,0,0,.45);
 }
+[data-testid="stMetric"] { border-radius: 24px; padding: 14px 16px; height: 100%; }
+[data-testid="stMetricValue"] { font-size: 1.6rem; }
+[role="tabpanel"] { border-radius: 24px; padding: 20px; margin-top: 12px; }
 
-/* ---------- title ---------- */
-.stApp h1 {
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    background: linear-gradient(100deg, #ffffff 10%, var(--gold) 40%, var(--teal) 70%, #ffffff 95%);
-    background-size: 220% auto;
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shine 7s linear infinite, fadeUp 0.8s ease both;
+/* live price: dark readout with a gold frame */
+.st-key-live_card { background: #0f0c06; border: 3px solid #c9a24a; border-radius: 24px; padding: 10px; }
+.st-key-live_card [data-testid="stMetric"] {
+    background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 0 6px;
 }
-@keyframes shine { to { background-position: 220% center; } }
+.st-key-live_card [data-testid="stMetricValue"] { color: #ffc94d; font-family: "Courier New", monospace; }
 
-/* ---------- animations for page content ---------- */
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to   { opacity: 1; transform: translateY(0); }
+/* buttons: glass pills, and gold for the main / selected one */
+.stElementContainer:has(.stButton), .stButton, .stButton > div, .stButton button { width: 100% !important; }
+.stButton button {
+    min-height: 44px; border-radius: 999px; color: #fdf3da;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.3);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 6px 14px rgba(0,0,0,.35);
 }
-[data-testid="stMain"] .stElementContainer,
-[data-testid="stMain"] [data-testid="stTabs"] {
-    animation: fadeUp 0.7s ease both;
+.stButton button:hover { border-color: #ffd873; color: #ffd873; }
+.stButton button[kind="primary"], [data-testid="stBaseButton-primary"] {
+    background: linear-gradient(#ffe59a, #d9a520 55%, #b9860f); border: 1px solid #6e4b0c;
+    color: #231703 !important; font-weight: 700;
 }
 
-/* ---------- metric tiles: glass cards that glow on hover ---------- */
-[data-testid="stMetric"] {
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    border-radius: 18px;
-    padding: 18px 20px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-[data-testid="stMetric"]:hover {
-    transform: translateY(-4px);
-    border-color: rgba(255, 197, 61, 0.55);
-    box-shadow: 0 0 0 1px rgba(255, 197, 61, 0.25), 0 12px 40px rgba(255, 197, 61, 0.16);
-}
-[data-testid="stMetricValue"] { font-weight: 700; letter-spacing: -0.01em; }
-[data-testid="stMetricLabel"] { opacity: 0.75; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em; }
-
-/* ---------- tabs (role="tab" works in old and new Streamlit versions) ---------- */
-[role="tablist"] {
-    gap: 6px;
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    border-radius: 14px;
-    padding: 5px;
-    width: fit-content;
-    box-shadow: none;
-}
+/* tabs as pills */
+[role="tablist"] { gap: 8px; flex-wrap: wrap; border: 0; }
 [role="tab"] {
-    border-radius: 10px;
-    padding: 8px 18px;
-    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    height: 44px; padding: 0 20px; border-radius: 999px;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.3);
 }
-[role="tab"]:hover { background: rgba(255, 255, 255, 0.06); }
-[role="tab"][aria-selected="true"] {
-    background: linear-gradient(135deg, rgba(255, 197, 61, 0.22), rgba(45, 212, 191, 0.16));
-    box-shadow: 0 0 18px rgba(255, 197, 61, 0.25);
-    color: #ffffff;
-}
-[role="tab"][aria-selected="true"] p { color: #ffffff; font-weight: 600; }
-/* hide the default red underline and the grey line under the tabs */
+[role="tab"][aria-selected="true"] { background: linear-gradient(#ffe59a, #d9a520 55%, #b9860f); }
+[role="tab"][aria-selected="true"] p { color: #231703; font-weight: 700; }
 [data-baseweb="tab-highlight"], [data-baseweb="tab-border"],
-.react-aria-SelectionIndicator { display: none !important; }
-[data-testid="stTabs"] [role="tablist"]::after, [data-testid="stTabs"] [role="tablist"]::before { display: none; }
+.react-aria-SelectionIndicator { display: none; }
 
-/* ---------- charts and tables: rounded glass panels ---------- */
-[data-testid="stImage"] img, [data-testid="stPyplot"] img {
-    border-radius: 18px;
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
-    transition: box-shadow 0.3s ease, border-color 0.3s ease;
-}
-[data-testid="stImage"] img:hover, [data-testid="stPyplot"] img:hover {
-    border-color: rgba(45, 212, 191, 0.45);
-    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.2), 0 14px 50px rgba(45, 212, 191, 0.14);
-}
-[data-testid="stDataFrame"] {
-    border: 1px solid var(--glass-border);
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-/* ---------- sidebar ---------- */
-[data-testid="stSidebar"] {
-    background: rgba(8, 11, 20, 0.78);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-right: 1px solid var(--glass-border);
-    box-shadow: 8px 0 40px rgba(167, 139, 250, 0.07);
-}
-.stButton > button {
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.stButton > button:hover {
-    transform: translateY(-2px);
-    border-color: rgba(167, 139, 250, 0.7);
-    box-shadow: 0 0 20px rgba(167, 139, 250, 0.35);
-}
-
-/* ---------- loading: top bar while the script runs + the first-load splash ---------- */
-[data-testid="stAppViewContainer"]::before {
-    content: "";
-    position: fixed; top: 0; left: 0; right: 0; height: 3px;
-    z-index: 100000;
-    background: linear-gradient(90deg, transparent, var(--gold), var(--teal), var(--violet), transparent);
-    background-size: 50% 100%;
-    background-repeat: no-repeat;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-}
-.stApp[data-test-script-state="running"] [data-testid="stAppViewContainer"]::before {
-    opacity: 1;
-    animation: sweep 1.1s ease-in-out infinite;
-}
-@keyframes sweep {
-    from { background-position: -60% 0; }
-    to   { background-position: 160% 0; }
-}
-[data-testid="stStatusWidget"] { opacity: 0.8; }
-
-.splash {
-    position: fixed; inset: 0; z-index: 999999;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
-    background: radial-gradient(60% 50% at 50% 40%, #101528 0%, #05070d 70%);
-    animation: splashOut 0.7s ease 1.8s forwards;
-    pointer-events: none;
-}
-.splash .ring {
-    width: 74px; height: 74px; border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.08);
-    border-top-color: var(--gold);
-    border-right-color: var(--teal);
-    box-shadow: 0 0 40px rgba(255, 197, 61, 0.35);
-    animation: spin 0.9s linear infinite;
-}
-.splash .name {
-    font-weight: 700; letter-spacing: 0.3em; font-size: 0.8rem; text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.75);
-    animation: pulse 1.4s ease-in-out infinite;
-}
-.splash .bar {
-    width: 180px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.08);
-}
-.splash .bar::after {
-    content: ""; display: block; height: 100%; width: 100%;
-    background: linear-gradient(90deg, var(--gold), var(--teal), var(--violet));
-    transform: translateX(-100%);
-    animation: fill 1.7s ease forwards;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pulse { 50% { opacity: 0.35; } }
-@keyframes fill { to { transform: translateX(0); } }
-@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
-
-/* ---------- footer ---------- */
+/* footer */
 .site-footer {
-    margin: 70px 0 10px;
-    padding: 28px 24px 22px;
-    text-align: center;
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
-    position: relative; overflow: hidden;
-    animation: fadeUp 0.9s ease both;
+    margin: 60px 0 10px; padding: 26px 24px 22px; text-align: center; border-radius: 24px;
+    position: relative; overflow: hidden; color: #fdf3da;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.3);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 10px 28px rgba(0,0,0,.45);
+    animation: footerIn .9s ease both;
 }
-.site-footer::before {                /* glowing line on the top edge */
-    content: "";
-    position: absolute; top: 0; left: 10%; right: 10%; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--gold), var(--teal), var(--violet), transparent);
-    background-size: 200% 100%;
-    animation: shine 6s linear infinite;
-    filter: drop-shadow(0 0 8px rgba(255, 197, 61, 0.8));
-}
-.site-footer .ids {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 16px;
+.site-footer::before {
+    content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 2px;
+    background: linear-gradient(90deg, transparent, #ffd873, #d9a520, #ffd873, transparent);
+    background-size: 200% 100%; animation: footerShine 6s linear infinite;
+    filter: drop-shadow(0 0 8px rgba(255,216,115,.8));
 }
 .site-footer .id {
-    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.06em;
-    padding: 6px 14px; border-radius: 999px;
-    color: rgba(255, 255, 255, 0.85);
-    background: var(--glass); border: 1px solid var(--glass-border);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    display: inline-block; margin: 4px; padding: 6px 14px; border-radius: 999px;
+    font-weight: 600; font-size: .82rem; letter-spacing: .06em;
+    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.3);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-.site-footer .id:hover {
-    transform: translateY(-3px);
-    border-color: rgba(45, 212, 191, 0.6);
-    box-shadow: 0 0 18px rgba(45, 212, 191, 0.35);
-}
-.site-footer .made { font-size: 0.95rem; color: rgba(255, 255, 255, 0.7); }
-.site-footer .brand {
-    font-weight: 800; letter-spacing: 0.04em;
-    background: linear-gradient(100deg, var(--gold), var(--teal), var(--violet));
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
-.site-footer .small { margin-top: 8px; font-size: 0.74rem; color: rgba(255, 255, 255, 0.45); line-height: 1.7; }
-
-@media (prefers-reduced-motion: reduce) {
-    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
-    .splash { display: none; }
-}
+.site-footer .id:hover { transform: translateY(-3px); border-color: #ffd873; box-shadow: 0 0 18px rgba(255,216,115,.4); }
+.site-footer .made { margin-top: 10px; opacity: .85; }
+.site-footer .brand { color: #ffd873; font-weight: 800; letter-spacing: .04em; }
+.site-footer .small { margin-top: 8px; font-size: .74rem; opacity: .6; line-height: 1.7; }
+@keyframes footerIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes footerShine { to { background-position: 200% center; } }
 </style>
-"""
-
-SPLASH = """
-<div class="splash">
-    <div class="ring"></div>
-    <div class="name">Loading dashboard</div>
-    <div class="bar"></div>
-</div>
 """
 
 FOOTER = """
 <div class="site-footer">
-    <div class="ids">
-        <span class="id">2025-AI-217</span>
-        <span class="id">2025-AI-201</span>
-        <span class="id">2025-AI-219</span>
-    </div>
-    <div class="made">Designed by <span class="brand">PySquad</span></div>
-    <div class="small">
-        &copy; 2026 PySquad. All rights reserved.<br>
-        Market data: Massive.com &middot; Live gold price: goldapi.dev &middot; Built with Python and Streamlit<br>
-        For education only. This is not financial advice.
-    </div>
+  <div><span class="id">2025-AI-217</span><span class="id">2025-AI-201</span><span class="id">2025-AI-219</span></div>
+  <div class="made">Designed by <span class="brand">PySquad</span></div>
+  <div class="small">
+    &copy; 2026 PySquad. All rights reserved.<br>
+    Market data: Massive.com &middot; Live gold price: goldapi.dev &middot; Built with Python and Streamlit<br>
+    For education only. This is not financial advice.
+  </div>
 </div>
 """
 
 
-def apply(dark):
-    """The premium look is made for the dark theme, so it is only switched on in dark mode."""
-    if dark:
-        st.html(CSS + SPLASH)
+def apply():
+    """Put the CSS on the page. app.py calls this once, near the top."""
+    st.markdown(CSS, unsafe_allow_html=True)
 
 
-def footer(dark):
-    if dark:
-        st.html(FOOTER)
-    else:
-        st.caption("2025-AI-217 · 2025-AI-201 · 2025-AI-219  |  Designed by PySquad  |  © 2026 PySquad. All rights reserved.")
+def footer():
+    """Show the footer. app.py calls this once, at the very end."""
+    st.html(FOOTER)

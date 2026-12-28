@@ -1,4 +1,3 @@
-# Streamlit dashboard. Run with:  python -m streamlit run app.py
 import io
 import os
 
@@ -9,8 +8,6 @@ import streamlit as st
 
 st.set_page_config(page_title="Gold vs FX dashboard", layout="wide")
 
-# On Streamlit Cloud the keys are stored in "Secrets". Copy them to environment variables
-# BEFORE importing config. On your own computer the .env file is used instead.
 try:
     for key in ["MASSIVE_API_KEY", "GOLD_API_KEY"]:
         if key in st.secrets:
@@ -18,10 +15,11 @@ try:
 except Exception:
     pass
 
-import analysis  # noqa: E402
-import config  # noqa: E402
-import etl  # noqa: E402
-import plots  # noqa: E402
+import analysis 
+import config 
+import etl 
+import plots 
+import style  # noqa: E402
 
 # ---------------- look: "Bullion glass" ----------------
 # The page is always dark. The base colours are also set in .streamlit/config.toml.
@@ -29,64 +27,7 @@ plots.set_theme("Dark")
 
 TEXT, TITLE, GRID = "#fdf3da", "#ffd873", (1.0, 0.85, 0.45, 0.25)
 
-STYLE = """
-<style>
-.stApp {
-    background: radial-gradient(circle at 80% 10%, #a8791c 0, transparent 38%),
-                radial-gradient(circle at 10% 90%, #6b4a12 0, transparent 42%), #17120a;
-    background-attachment: fixed;
-}
-header[data-testid="stHeader"] { background: transparent; }
-h1, h2, h3 { color: #ffd873 !important; }
-h1 { font-size: 2rem !important; }
-.block-container { padding-top: 2.5rem; max-width: 100%; }
-
-/* glass panels */
-section[data-testid="stSidebar"], [data-testid="stMetric"], .st-key-live_card, [role="tabpanel"] {
-    background: rgba(255,255,255,.08);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid rgba(255,255,255,.3);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 10px 28px rgba(0,0,0,.45);
-}
-[data-testid="stMetric"] { border-radius: 24px; padding: 14px 16px; height: 100%; }
-[data-testid="stMetricValue"] { font-size: 1.6rem; }
-[role="tabpanel"] { border-radius: 24px; padding: 20px; margin-top: 12px; }
-
-/* live price: dark readout with a gold frame */
-.st-key-live_card { background: #0f0c06; border: 3px solid #c9a24a; border-radius: 24px; padding: 10px; }
-.st-key-live_card [data-testid="stMetric"] {
-    background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 0 6px;
-}
-.st-key-live_card [data-testid="stMetricValue"] { color: #ffc94d; font-family: "Courier New", monospace; }
-
-/* buttons: glass pills, and gold for the main / selected one */
-.stElementContainer:has(.stButton), .stButton, .stButton > div, .stButton button { width: 100% !important; }
-.stButton button {
-    min-height: 44px; border-radius: 999px; color: #fdf3da;
-    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.3);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 6px 14px rgba(0,0,0,.35);
-}
-.stButton button:hover { border-color: #ffd873; color: #ffd873; }
-.stButton button[kind="primary"], [data-testid="stBaseButton-primary"] {
-    background: linear-gradient(#ffe59a, #d9a520 55%, #b9860f); border: 1px solid #6e4b0c;
-    color: #231703 !important; font-weight: 700;
-}
-
-/* tabs as pills */
-[role="tablist"] { gap: 8px; flex-wrap: wrap; border: 0; }
-[role="tab"] {
-    height: 44px; padding: 0 20px; border-radius: 999px;
-    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.3);
-}
-[role="tab"][aria-selected="true"] { background: linear-gradient(#ffe59a, #d9a520 55%, #b9860f); }
-[role="tab"][aria-selected="true"] p { color: #231703; font-weight: 700; }
-[data-baseweb="tab-highlight"], [data-baseweb="tab-border"],
-.react-aria-SelectionIndicator { display: none; }
-</style>
-"""
-st.markdown(STYLE, unsafe_allow_html=True)
-
+style.apply()
 
 DECIMALS = {"XAUUSD": 3, "AUDUSD": 5, "USDJPY": 3, "DXY": 3}
 
@@ -325,7 +266,10 @@ with tab5:
         st.dataframe(dropped, hide_index=True)
 
     st.subheader("Missing values per column")
-    st.dataframe(view.isna().sum().rename("missing"))
+    raw = analysis.load_prices().pivot(index="date", columns="symbol", values="close")
+    st.dataframe(raw.isna().sum().rename("missing"))
+    st.caption("Counted on the raw table, before the days with a gap are dropped. "
+               "The selected date range does not apply here.")
     st.write(f"Rows in the selected range: {len(view)}")
 
     st.subheader("Last ETL run")
@@ -338,3 +282,5 @@ with tab5:
         rejected = pd.read_csv(config.REJECTED_CSV)
         if len(rejected) > 0:
             st.dataframe(rejected, hide_index=True)
+
+style.footer()            
