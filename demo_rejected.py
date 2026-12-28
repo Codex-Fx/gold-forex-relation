@@ -1,4 +1,4 @@
-# Shows Pydantic rejecting bad bars. The program does not crash.  Run: python demo_rejected.py
+# Shows Pydantic rejecting bad bars. run python demo_rejected.py
 import etl
 
 day = 1767225600000   # 2026-01-01 in milliseconds
