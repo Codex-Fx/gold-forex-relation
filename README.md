@@ -11,7 +11,7 @@ I download daily prices from Massive.com, clean them with pandas, check them wit
 - Zeeshan Mursleen
 - Muhammad Dayan
 
-*BS Artificial Intelligence — Group Project 2*
+*BS Artificial Intelligence — Group Project 1*
 
 
 - App: https://gold-forex-relation.streamlit.app/?embed=true
