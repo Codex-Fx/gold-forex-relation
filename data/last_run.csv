@@ -1,2 +1,2 @@
 ran_at,status,rows_downloaded,rows_rejected,rows_before_cleaning,rows_after_cleaning
-2026-12-30 06:59,OK,30,0,4225,4203
+2026-12-31 07:00,OK,32,0,4235,4211
